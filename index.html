@@ -61,12 +61,13 @@ table.data tr.delta td:last-child{color:var(--accent); font-weight:600;}
 .orbit-caption{font-size:12px; color:var(--muted); margin-top:4px;}
 #angleBig{font-family:'IBM Plex Mono',monospace; font-size:22px; color:var(--accent); font-weight:600;}
 
-.assign{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:14px;}
+.assign{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px;}
 .assign button{
   padding:8px 4px; border-radius:8px; border:1px solid var(--line); background:var(--panel2);
   color:var(--text); font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; transition:all .15s;
 }
 .assign button:hover{border-color:var(--tide); color:var(--tide);}
+.assign button.pick{background:rgba(255,138,112,.12); border-color:var(--accent); color:var(--accent);}
 .assign button.done{background:var(--tide-dim); border-color:var(--tide); color:var(--tide);}
 
 /* 퀴즈 */
@@ -178,7 +179,6 @@ table.result td:empty::after{content:"—"; color:#3A4A6E;}
       <details style="margin-top:6px;">
         <summary style="cursor:pointer; font-size:12px; color:var(--muted);">파일이 없나요? 선생님께 비밀 코드를 받으세요</summary>
         <div style="display:flex; gap:8px; margin-top:8px;">
-          <!-- type을 password에서 text로 변경하여 문자가 보이도록 함 -->
           <input id="teacherCode" type="text" placeholder="비밀 코드" style="flex:1; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; font-family:inherit; font-size:14px;">
           <button class="submit-btn" id="codeBtn" style="width:auto; margin:0; padding:9px 18px;">열기</button>
         </div>
@@ -221,7 +221,6 @@ table.result td:empty::after{content:"—"; color:#3A4A6E;}
       <label>④ 추가로 조사하거나 느낀 점</label>
       <textarea id="c4" placeholder="예) 대조가 삭·망보다 1~2일 늦게 나타나는 이유가 궁금하다…"></textarea>
       
-      <!-- 수정: 텍스트 복사 버튼 제거, PDF 저장 및 제출 버튼만 유지 -->
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button class="submit-btn" id="pdfBtn" style="flex:1; background:var(--moon); color:#3A2E12; margin-top:0;">📄 PDF 저장</button>
         <button class="submit-btn" id="submitBtn" style="flex:1; margin-top:0;">🚀 제출하기</button>
@@ -231,15 +230,36 @@ table.result td:empty::after{content:"—"; color:#3A4A6E;}
 
   <!-- 오른쪽: 선택된 시각의 천체 정보 -->
   <div class="card" id="selPanel">
-    <h2>선택한 시각의 하늘</h2>
-    <div class="sel-date" id="selDate">그래프에서 시각을 선택하세요</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">선택한 시각의 하늘</h2>
+
+      <!-- ★ 마스터코드 영역 (퀴즈 자동 정답 표시) -->
+      <div style="display:flex; align-items:center; gap:4px;">
+        <button type="button" id="masterKeyBtn" style="background:transparent; border:none; font-size:18px; cursor:pointer; padding:2px 6px; filter:opacity(0.4); transition:all 0.2s;" title="마스터코드 입력">🔑</button>
+        <div id="masterInputArea" style="display:none; gap:4px; align-items:center;">
+          <input id="masterCodeInput" type="password" placeholder="코드" style="width:70px; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px; font-size:12px; text-align:center;">
+          <button type="button" id="masterCodeBtn" style="padding:6px 10px; font-size:12px; border-radius:6px; background:var(--panel2); color:var(--text); border:1px solid var(--line); cursor:pointer;">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sel-date" id="selDate" style="margin-bottom:6px;">그래프에서 시각을 선택하세요</div>
+
+    <!-- ★ 기록할 칸 선택: 퀴즈보다 먼저! -->
+    <div class="assign" id="assignBox" hidden>
+      <button type="button" data-slot="0">대조1<br>기록</button>
+      <button type="button" data-slot="1">대조2<br>기록</button>
+      <button type="button" data-slot="2">소조1<br>기록</button>
+      <button type="button" data-slot="3">소조2<br>기록</button>
+    </div>
+    <div class="hint" id="assignHint" hidden>기록할 칸을 <b>먼저 선택</b>한 뒤 아래 퀴즈를 모두 풀면, 이 날짜가 결과표에 자동으로 기록돼요.</div>
 
     <!-- 퀴즈: 정답을 맞혀야 아래 정보가 열림 -->
     <div id="quizBox" hidden>
-      <!-- 스텔라리움 안내 버튼 추가 -->
-      <button id="openModalBtn" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--tide); background:var(--tide-dim); color:var(--tide); font-weight:700; cursor:pointer; margin-bottom:14px; font-family:inherit;">🔭 스텔라리움 보는 방법 (클릭)</button>
+      <!-- 스텔라리움 안내 버튼 -->
+      <button id="openModalBtn" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--tide); background:var(--tide-dim); color:var(--tide); font-weight:700; cursor:pointer; margin:14px 0; font-family:inherit;">🔭 스텔라리움 보는 방법 (클릭)</button>
 
-      <div class="quiz-label">Q1. 이날 달의 위상은? (가장 가까운 것)
+      <div class="quiz-label" style="margin-top:0;">Q1. 이날 달의 위상은? (가장 가까운 것)
         <span class="qhint">힌트: 스텔라리움에서 이 날짜의 달을 검색해 보세요!</span>
       </div>
       <div class="quiz-opts" id="q1opts"></div>
@@ -299,14 +319,6 @@ table.result td:empty::after{content:"—"; color:#3A4A6E;}
       <div><span id="angleBig">—</span></div>
       <div class="orbit-caption">달 - 지구 - 태양의 각도 (하늘에서 내려다본 모습)</div>
     </div>
-
-    <div class="assign">
-      <button data-slot="0">대조1<br>기록</button>
-      <button data-slot="1">대조2<br>기록</button>
-      <button data-slot="2">소조1<br>기록</button>
-      <button data-slot="3">소조2<br>기록</button>
-    </div>
-    <div class="hint">선택한 날짜를 결과표의 해당 칸에 기록합니다.</div>
     </div><!-- /reveal -->
   </div>
 </div>
@@ -327,7 +339,7 @@ table.result td:empty::after{content:"—"; color:#3A4A6E;}
   </div>
 </div>
 
-<!-- 조석 데이터 다운로드 모달 팝업 추가 -->
+<!-- 조석 데이터 다운로드 모달 팝업 -->
 <div class="modal-overlay" id="tideModal">
   <div class="modal">
     <h3>조석 데이터 다운로드 방법</h3>
@@ -403,14 +415,10 @@ function astro(ms){
   return {sRA, mRA, elong, dRA:d, age: Math.round(elong/12.19) || 29};
 }
 function phaseName(e){
-  if(e<15||e>345) return '삭 (신월)';
-  if(e<75)  return '초승달';
-  if(e<105) return '상현달';
-  if(e<165) return '차오르는 볼록달';
-  if(e<195) return '망 (보름달)';
-  if(e<255) return '이지러지는 볼록달';
-  if(e<285) return '하현달';
-  return '그믐달';
+  if(e<45||e>=315) return '삭';
+  if(e<135) return '상현';
+  if(e<225) return '망';
+  return '하현';
 }
 function moonLitPath(e, r){
   const rx = Math.abs(Math.cos(e*DEG))*r;
@@ -428,7 +436,10 @@ const GN_T0 = Date.UTC(2026,4,31,15,0,0);
 const BUILTIN_GN = [12,16,20,24,26,26,26,26,25,25,26,28,31,33,35,36,34,30,26,20,15,11,8,8,10,14,18,22,25,26,26,26,26,25,26,28,30,33,35,36,36,33,29,24,18,13,9,8,9,11,15,19,22,24,25,25,25,25,25,26,28,31,33,35,36,34,31,26,21,15,11,8,7,9,11,15,18,21,23,23,23,23,23,24,25,28,30,32,34,33,31,28,23,18,13,9,7,6,8,11,15,18,20,21,22,22,22,22,23,24,26,28,30,31,30,28,24,19,15,10,7,5,6,8,11,14,17,19,20,20,21,21,21,21,22,24,26,27,28,27,24,21,16,12,9,6,5,6,8,11,14,17,19,20,20,20,20,19,19,20,22,23,24,24,23,21,18,14,11,8,6,6,7,9,12,15,18,20,20,20,20,19,18,17,18,19,21,22,22,21,19,17,14,11,9,8,8,9,12,15,18,20,21,21,21,20,18,16,15,16,17,18,20,21,21,19,18,16,13,11,10,11,13,16,19,22,24,24,23,22,20,17,14,13,13,15,17,19,21,21,21,20,19,17,15,14,15,17,20,24,26,28,27,26,23,19,16,13,11,11,13,16,19,22,24,24,24,22,21,19,19,20,22,26,29,31,32,31,28,24,19,14,11,9,9,12,16,20,24,26,27,27,26,24,23,23,24,27,31,34,36,36,34,30,24,18,13,9,7,8,11,16,21,26,29,30,30,29,27,26,26,28,31,35,38,40,39,36,31,25,18,12,7,5,7,10,16,22,27,30,31,31,30,29,28,28,30,34,38,41,43,41,37,31,24,17,10,6,4,6,10,16,22,27,30,31,31,30,29,28,29,31,35,39,43,44,42,37,31,24,16,9,5,3,5,10,16,21,26,28,29,29,28,27,27,28,31,35,39,42,43,41,36,30,22,15,8,4,3,5,10,15,21,24,27,27,27,26,25,25,27,30,33,37,40,40,38,33,27,20,13,8,4,4,6,10,15,20,23,25,25,25,24,23,23,24,27,31,34,36,36,34,30,24,18,13,8,6,5,8,12,16,20,23,24,24,23,22,21,21,22,24,27,30,32,31,29,26,22,17,13,9,8,8,10,14,18,21,23,24,24,23,21,20,19,19,21,23,25,27,27,26,23,20,17,14,11,11,11,13,17,20,23,25,25,24,23,21,19,18,17,18,20,22,23,24,23,22,20,18,16,15,14,15,17,20,23,26,27,27,26,24,21,19,17,16,16,17,19,21,22,22,22,22,21,19,19,19,20,22,25,27,29,30,29,28,25,22,19,16,15,15,17,19,21,23,24,25,25,24,23,23,23,24,26,29,31,32,33,32,29,26,22,19,16,15,16,18,20,22,25,27,28,28,28,27,27,27,29,31,33,35,36,36,34,30,27,23,19,17,16,17,19,22,25,28,30,31,31,31,31,31,31,33,35,37,38,39,38,35,31,27,23,19,17,17,19,22,25,28,31,33,33,33,33,33,33,35,36,38,40,41,41,39,35,31,26,22,19,18,18,21,24,27,31,33,34,34,34,34,34,35,37,39,41,43,43,42,39,34,30,25,21,18,18,19,22,25,29,32,34,34,34,34,34,35,36,38,40,43,44,44,42,38,33,27,22,19,17,17]
   .map((v,i)=>({t: GN_T0 + i*3600000, v}));
 let tide = null;                      
-const TEACHER_CODE = '1234';       
+const TEACHER_CODE = '1234';       // 파일 다운로드 실패 시 기본 데이터 로드용
+const MASTER_CODE  = '0000';       // 퀴즈 자동 정답 표시용
+let isMasterUnlocked = false;      // 마스터 모드 전역 상태 (한 번 켜지면 모든 날짜 퀴즈가 정답 상태로 표시)
+let pendingSlot = null;            // ★ 퀴즈 풀기 전에 미리 선택해 둔 기록 칸
 
 function unlockBuiltin(){
   customData['강릉'] = BUILTIN_GN;
@@ -618,7 +629,7 @@ document.getElementById('codeBtn').addEventListener('click', ()=>{
 
 // ---------- 퀴즈 + 패널 갱신 ----------
 const solvedDays = {};   
-const PHASE_OPTS = ['삭 (신월)','상현달','망 (보름달)','하현달'];
+const PHASE_OPTS = ['삭','상현','망','하현'];
 const AGE_OPTS   = ['음력 1일경','음력 8일경','음력 15일경','음력 23일경'];
 function bucketOf(e){ return Math.round(e/90)%4; }   
 function miniMoon(e){
@@ -629,17 +640,23 @@ function updatePanel(){
   const dateEl = document.getElementById('selDate');
   const quizBox = document.getElementById('quizBox');
   const reveal = document.getElementById('reveal');
+  const assignBox = document.getElementById('assignBox');
+  const assignHint = document.getElementById('assignHint');
+
   if(selIdx===null){
     dateEl.textContent='그래프에서 시각을 선택하세요';
     quizBox.hidden = true; reveal.hidden = true;
+    assignBox.hidden = true; assignHint.hidden = true;
     return;
   }
   const ms = tide[selIdx].t;
   const dayKey = region + ':' + fmtD.format(ms);
   dateEl.textContent = fmtDT.format(ms) + ' · 조위 ' + tide[selIdx].v + 'cm';
-  if(solvedDays[dayKey]){
-    quizBox.hidden = true;
-    showReveal(ms);
+  assignBox.hidden = false; assignHint.hidden = false;
+
+  if(solvedDays[dayKey] || isMasterUnlocked){
+    // ★ 퀴즈를 숨기지 않고 "정답이 선택된 상태"로 유지 + 그 아래에 하늘 정보 표시
+    showSolvedQuiz(ms, dayKey);
   } else {
     reveal.hidden = true;
     setupQuiz(ms, dayKey);
@@ -657,9 +674,90 @@ function setupQuiz(ms, dayKey){
     const el = document.getElementById(id);
     el.value = ''; el.classList.remove('wrongRA');
   });
+  document.getElementById('raCheck').disabled = false;   // (마스터 모드에서 비활성화됐을 수 있음)
   buildOpts('q1opts', PHASE_OPTS, ans, true, ()=>{ q2.hidden = false; });
   buildOpts('q2opts', AGE_OPTS, ans, false, ()=>{ q3.hidden = false; });
 }
+
+// ★ 퀴즈를 "정답이 선택된 상태"로 보여주고 아래에 하늘 정보를 공개
+//    (퀴즈를 맞힌 날짜 & 마스터 모드 공용)
+function showSolvedQuiz(ms, dayKey){
+  setupQuiz(ms, dayKey);              // 퀴즈 UI를 새로 구성한 뒤 정답으로 채운다
+  const a = astro(ms);
+  const ans = bucketOf(a.elong);
+
+  // Q1, Q2: 정답 버튼에 correct 표시 + 전체 비활성화
+  ['q1opts','q2opts'].forEach(id=>{
+    const box = document.getElementById(id);
+    [...box.children].forEach((b,i)=>{
+      b.disabled = true;
+      if(i===ans) b.classList.add('correct');
+    });
+  });
+  document.getElementById('q2').hidden = false;
+  document.getElementById('q3').hidden = false;
+
+  // Q3: 적경 칸 채우기 — 학생이 직접 푼 날짜는 입력했던 값 그대로, 마스터 모드는 계산된 정답
+  const saved = solvedDays[dayKey];
+  if(saved && typeof saved === 'object'){
+    document.getElementById('mRAh').value = saved.mh;
+    document.getElementById('mRAm').value = saved.mm;
+    document.getElementById('sRAh').value = saved.sh;
+    document.getElementById('sRAm').value = saved.sm;
+  } else {
+    const fill = (deg, hId, mId)=>{
+      let h = Math.floor(deg/15), m = Math.round((deg/15 - h)*60);
+      if(m===60){ h=(h+1)%24; m=0; }
+      document.getElementById(hId).value = h;
+      document.getElementById(mId).value = m;
+    };
+    fill(a.mRA, 'mRAh', 'mRAm');
+    fill(a.sRA, 'sRAh', 'sRAm');
+  }
+  document.getElementById('raCheck').disabled = true;
+
+  showReveal(ms, dayKey);              // 하늘 정보도 함께 공개
+}
+
+// --- ★ 마스터코드(퀴즈 자동 정답) 이벤트 ---
+const masterKeyBtn = document.getElementById('masterKeyBtn');
+const masterInputArea = document.getElementById('masterInputArea');
+const masterCodeInput = document.getElementById('masterCodeInput');
+const masterCodeBtn = document.getElementById('masterCodeBtn');
+
+masterKeyBtn.addEventListener('click', () => {
+  masterKeyBtn.style.display = 'none';
+  masterInputArea.style.display = 'flex';
+  masterCodeInput.focus();
+});
+
+function checkMasterCode() {
+  const code = masterCodeInput.value.trim();
+  if (code === MASTER_CODE) {
+    isMasterUnlocked = true;
+    masterCodeInput.value = '';
+
+    masterInputArea.style.display = 'none';
+    masterKeyBtn.style.display = 'inline-block';
+    masterKeyBtn.style.filter = 'opacity(1)';
+    masterKeyBtn.title = '마스터 모드 작동 중';
+
+    toast('✨ 마스터 모드가 켜졌습니다! 모든 시각의 퀴즈가 정답 상태로 표시됩니다.');
+    updatePanel();
+  } else {
+    masterCodeInput.classList.add('wrongRA');
+    setTimeout(() => masterCodeInput.classList.remove('wrongRA'), 600);
+    toast('마스터 코드가 틀렸습니다.');
+  }
+}
+
+masterCodeBtn.addEventListener('click', checkMasterCode);
+masterCodeInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    checkMasterCode();
+  }
+});
 
 function circDiffH(a, b){ let d = Math.abs(a-b)%24; return Math.min(d, 24-d); }
 document.getElementById('raCheck').addEventListener('click', ()=>{
@@ -675,8 +773,15 @@ document.getElementById('raCheck').addEventListener('click', ()=>{
   get('mRAh').classList.toggle('wrongRA', !mOK); get('mRAm').classList.toggle('wrongRA', !mOK);
   get('sRAh').classList.toggle('wrongRA', !sOK); get('sRAm').classList.toggle('wrongRA', !sOK);
   if(mOK && sOK){
-    solvedDays[quizCtx.dayKey] = true;
-    toast('정답! 🎉 이날의 하늘이 열렸어요');
+    // ★ 학생이 입력한 적경 값을 그대로 저장 (다시 볼 때 보존 및 결과 표시에 사용)
+    solvedDays[quizCtx.dayKey] = {mh: vals[0], mm: vals[1], sh: vals[2], sm: vals[3]};
+    // ★ 미리 선택해 둔 기록 칸이 있으면 자동으로 결과표에 기록
+    if(pendingSlot !== null){
+      recordSlot(pendingSlot, quizCtx.ms, true);
+      pendingSlot = null;
+    } else {
+      toast('정답! 🎉 이날의 하늘이 열렸어요');
+    }
     updatePanel();
   } else {
     const which = !mOK && !sOK ? '달과 태양의 적경을' : (!mOK ? '달의 적경을' : '태양의 적경을');
@@ -703,21 +808,48 @@ function buildOpts(id, labels, ans, withIcon, onCorrect){
     box.appendChild(b);
   });
 }
-function showReveal(ms){
+
+function showReveal(ms, dayKey){
   const a = astro(ms);
   document.getElementById('reveal').hidden = false;
   document.getElementById('phaseName').textContent = phaseName(a.elong);
   document.getElementById('lunarDay').textContent = '음력 ' + (a.age||29) + '일경 (근사)';
-  document.getElementById('moonRA').textContent = raHM(a.mRA);
-  document.getElementById('sunRA').textContent  = raHM(a.sRA);
-  document.getElementById('deltaRA').textContent = (a.dRA/15).toFixed(1)+'h ≈ '+Math.round(a.dRA)+'°';
+  
+  let mRA_str, sRA_str, delta_h, delta_deg;
+  const saved = solvedDays[dayKey];
+  
+  // ★ 학생이 푼 기록이 있으면 그 값을 바탕으로 화면에 표시
+  if(saved && typeof saved === 'object'){
+    mRA_str = `${saved.mh}h ${String(saved.mm).padStart(2,'0')}m`;
+    sRA_str = `${saved.sh}h ${String(saved.sm).padStart(2,'0')}m`;
+    
+    const m_dec = Number(saved.mh) + Number(saved.mm)/60;
+    const s_dec = Number(saved.sh) + Number(saved.sm)/60;
+    let d = Math.abs(m_dec - s_dec);
+    if(d > 12) d = 24 - d; // 차이가 12시간 이상이면 반대편 각도로 계산
+    
+    delta_h = d;
+    delta_deg = d * 15;
+  } else {
+    // 마스터 모드 등 저장된 값이 없을 때는 계산된 정확한 값 표시
+    mRA_str = raHM(a.mRA);
+    sRA_str = raHM(a.sRA);
+    delta_h = a.dRA / 15;
+    delta_deg = a.dRA;
+  }
+
+  document.getElementById('moonRA').textContent = mRA_str;
+  document.getElementById('sunRA').textContent  = sRA_str;
+  document.getElementById('deltaRA').textContent = delta_h.toFixed(1) + 'h ≈ ' + Math.round(delta_deg) + '°';
   document.getElementById('moonLit').setAttribute('d', moonLitPath(a.elong, 30));
 
   const rot = -a.elong;
   document.getElementById('moonG').style.transform = `rotate(${rot}deg)`;
   document.getElementById('moonLine').style.transform = `rotate(${rot}deg)`;
-  const angle = Math.min(a.elong, 360-a.elong);
-  document.getElementById('angleBig').textContent = Math.round(angle)+'°';
+  
+  // 궤도상의 각도 텍스트도 학생 입력값 기반으로 표시
+  document.getElementById('angleBig').textContent = Math.round(delta_deg) + '°';
+  
   const r=34, a1=-a.elong*DEG;
   const x1=r, y1=0, x2=r*Math.cos(a1), y2=r*Math.sin(a1);
   document.getElementById('angleArc').setAttribute('d',
@@ -726,34 +858,81 @@ function showReveal(ms){
 
 // ---------- 결과표 기록 ----------
 const slotNames = ['대조1','대조2','소조1','소조2'];
+
+// 실제 기록 처리 (afterQuiz=true면 "정답!" 문구 포함 토스트)
+function recordSlot(s, ms, afterQuiz){
+  slots[s] = ms;
+  const btn = document.querySelector('.assign button[data-slot="'+s+'"]');
+  btn.classList.remove('pick');
+  btn.classList.add('done');
+  btn.innerHTML = slotNames[s] + '<br>' + fmtD.format(ms);
+  fillResult();
+  toast((afterQuiz ? '정답! 🎉 ' : '') + slotNames[s] + ' 칸에 ' + fmtD.format(ms) + ' 기록 완료 ✓');
+
+  // ★ 모든 슬롯 채웠을 때 축하 메시지
+  if(slots.filter(Boolean).length === 4) {
+    setTimeout(() => toast('🎉 훌륭해요! 4개의 데이터를 모두 수집했습니다. 결론을 작성해 보세요.'), 1800);
+  }
+}
+
 document.querySelectorAll('.assign button').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     if(selIdx===null){ toast('먼저 그래프에서 날짜를 선택하세요!'); return; }
     const s = +btn.dataset.slot;
-    slots[s] = tide[selIdx].t;
-    btn.classList.add('done');
-    fillResult();
-    toast(slotNames[s]+' 칸에 '+fmtD.format(slots[s])+' 기록 완료');
-    
-    // ★ 모든 슬롯 채웠을 때 축하 메시지
-    if(slots.filter(Boolean).length === 4) {
-      setTimeout(() => toast('🎉 훌륭해요! 4개의 데이터를 모두 수집했습니다. 결론을 작성해 보세요.'), 1500);
+    const ms = tide[selIdx].t;
+    const dayKey = region + ':' + fmtD.format(ms);
+
+    if(solvedDays[dayKey] || isMasterUnlocked){
+      // 이미 퀴즈를 푼 날짜(또는 마스터 모드)는 바로 기록
+      recordSlot(s, ms, false);
+    } else {
+      // ★ 퀴즈를 풀기 전: 칸만 미리 선택해 두고, 퀴즈 완료 시 자동 기록
+      pendingSlot = s;
+      document.querySelectorAll('.assign button').forEach(b=>b.classList.remove('pick'));
+      btn.classList.add('pick');
+      toast('📌 ' + slotNames[s] + ' 선택! 아래 퀴즈를 모두 풀면 ' + fmtD.format(ms) + '이(가) 자동으로 기록돼요.');
     }
   });
 });
+
 function fillResult(){
   const tb = document.getElementById('resultTable');
   slots.forEach((ms,s)=>{
     const col = s+1;
     if(!ms) return;
     const a = astro(ms);
-    const angle = Math.round(Math.min(a.elong,360-a.elong));
+    const dayKey = region + ':' + fmtD.format(ms);
+    const saved = solvedDays[dayKey];
+    
+    let mRA_str, sRA_str, angle;
+    
+    // ★ 결과표에도 학생이 입력한 값을 우선적으로 표시
+    if(saved && typeof saved === 'object'){
+      mRA_str = `${saved.mh}h ${String(saved.mm).padStart(2,'0')}m`;
+      sRA_str = `${saved.sh}h ${String(saved.sm).padStart(2,'0')}m`;
+      
+      const m_dec = Number(saved.mh) + Number(saved.mm)/60;
+      const s_dec = Number(saved.sh) + Number(saved.sm)/60;
+      let d = Math.abs(m_dec - s_dec);
+      if(d > 12) d = 24 - d;
+      angle = Math.round(d * 15);
+    } else {
+      mRA_str = raHM(a.mRA);
+      sRA_str = raHM(a.sRA);
+      angle = Math.round(Math.min(a.elong,360-a.elong));
+    }
+
     const rows = tb.rows;
     rows[1].cells[col].textContent = fmtD.format(ms);
     rows[2].cells[col].textContent = (a.age||29)+'일경';
-    rows[3].cells[col].textContent = phaseName(a.elong).split(' ')[0];
-    rows[4].cells[col].textContent = raHM(a.mRA);
-    rows[5].cells[col].textContent = raHM(a.sRA);
+    // ★ 달의 위상: 텍스트 대신 달 모양 아이콘 + 이름
+    rows[3].cells[col].innerHTML =
+      '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">'
+      + miniMoon(a.elong)
+      + '<span style="font-size:10px; font-family:\'IBM Plex Sans KR\',sans-serif;">'
+      + phaseName(a.elong).split(' ')[0] + '</span></div>';
+    rows[4].cells[col].textContent = mRA_str;
+    rows[5].cells[col].textContent = sRA_str;
     rows[6].cells[col].textContent = angle+'°';
   });
 }
@@ -841,6 +1020,27 @@ document.getElementById('pdfBtn').addEventListener('click', ()=>{
     toast('PDF 생성 실패: ' + e.message);
   }
 });
+// ★ 캔버스(PDF)용 달의 위상 그리기 — moonLitPath와 동일한 로직
+function drawMoonCanvas(g, cx, cy, r, e){
+  g.save();
+  // 어두운 원판
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI*2);
+  g.fillStyle = '#25314F'; g.fill();
+  g.strokeStyle = '#8A97B5'; g.lineWidth = 1; g.stroke();
+  // 밝은 부분
+  const rx = Math.abs(Math.cos(e*DEG))*r;
+  const waxing = e<=180;
+  const outer = waxing?1:0;
+  const gibbous = (e>90 && e<270);
+  const term = gibbous ? outer : 1-outer;
+  g.beginPath();
+  g.moveTo(cx, cy-r);
+  g.arc(cx, cy, r, -Math.PI/2, Math.PI/2, outer===0);
+  g.ellipse(cx, cy, rx, r, 0, Math.PI/2, -Math.PI/2, term===0);
+  g.closePath();
+  g.fillStyle = '#E9DCA8'; g.fill();
+  g.restore();
+}
 function rrect(g, x, y, w, h, r){
   g.beginPath();
   g.moveTo(x+r, y);
@@ -901,8 +1101,17 @@ function drawReportCanvas(title){
       g.fillStyle = (ri === 0 || ci === 0) ? '#F0F4F8' : '#fff';
       g.fillRect(x, y, wd, rh); g.strokeRect(x, y, wd, rh);
       g.fillStyle = '#111';
-      g.font = (ri === 0 || ci === 0 ? '700 ' : '400 ') + '16px ' + FONT;
-      g.fillText(cell, x + wd/2, y + rh/2 + 1);
+      // ★ 달의 위상 행(ri===3): 텍스트 대신 달 모양 + 작은 이름
+      if(ri === 3 && ci > 0 && slots[ci-1]){
+        const pa = astro(slots[ci-1]);
+        drawMoonCanvas(g, x + wd/2, y + 16, 10, pa.elong);
+        g.fillStyle = '#111';
+        g.font = '400 12px ' + FONT;
+        g.fillText(phaseName(pa.elong).split(' ')[0], x + wd/2, y + 36);
+      } else {
+        g.font = (ri === 0 || ci === 0 ? '700 ' : '400 ') + '16px ' + FONT;
+        g.fillText(cell, x + wd/2, y + rh/2 + 1);
+      }
       x += wd;
     });
     y += rh;
@@ -942,7 +1151,7 @@ sModal.addEventListener('click', (e) => {
   if(e.target === sModal) sModal.classList.remove('show');
 });
 
-// 조석 데이터 모달 제어 이벤트 추가
+// 조석 데이터 모달 제어 이벤트
 const tModal = document.getElementById('tideModal');
 document.getElementById('openTideModalBtn').addEventListener('click', () => tModal.classList.add('show'));
 document.getElementById('closeTideModalBtn').addEventListener('click', () => tModal.classList.remove('show'));
